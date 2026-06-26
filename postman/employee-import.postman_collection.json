@@ -1,0 +1,439 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "Employee Import API",
+    "description": "CRUD API for employee management with async Excel import via Redis-cached MySQL backend.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8088",
+      "type": "string"
+    },
+    {
+      "key": "employee_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "job_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Employees",
+      "description": "CRUD operations on employee records.",
+      "item": [
+        {
+          "name": "List Employees",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/employees?page=1&limit=50",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "employees"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (1-based)"
+                },
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Records per page (max 200)"
+                }
+              ]
+            },
+            "description": "Returns a paginated list of employees. Source field indicates whether data came from Redis cache or MySQL."
+          },
+          "response": [
+            {
+              "name": "200 OK – from cache",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{base_url}}/api/v1/employees?page=1&limit=2",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "employees"],
+                  "query": [
+                    {"key": "page", "value": "1"},
+                    {"key": "limit", "value": "2"}
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"employees\": [\n      {\n        \"id\": 1,\n        \"first_name\": \"James\",\n        \"last_name\": \"Butt\",\n        \"company_name\": \"Benton, John B Jr\",\n        \"address\": \"6649 N Blue Gum St\",\n        \"city\": \"New Orleans\",\n        \"county\": \"Orleans\",\n        \"postal\": \"70116\",\n        \"phone\": \"504-621-8927\",\n        \"email\": \"jbutt@gmail.com\",\n        \"web\": \"http://www.bentonjohnbjr.com\",\n        \"created_at\": \"2024-01-01T00:00:00Z\",\n        \"updated_at\": \"2024-01-01T00:00:00Z\"\n      }\n    ],\n    \"total\": 1000,\n    \"page\": 1,\n    \"limit\": 2,\n    \"total_pages\": 500,\n    \"source\": \"cache\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Employee",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/employees/{{employee_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "employees", "{{employee_id}}"]
+            },
+            "description": "Fetch a single employee by ID. Checks Redis first; falls back to MySQL."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{base_url}}/api/v1/employees/1",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "employees", "1"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"first_name\": \"James\",\n    \"last_name\": \"Butt\",\n    \"company_name\": \"Benton, John B Jr\",\n    \"address\": \"6649 N Blue Gum St\",\n    \"city\": \"New Orleans\",\n    \"county\": \"Orleans\",\n    \"postal\": \"70116\",\n    \"phone\": \"504-621-8927\",\n    \"email\": \"jbutt@gmail.com\",\n    \"web\": \"http://www.bentonjohnbjr.com\",\n    \"created_at\": \"2024-01-01T00:00:00Z\",\n    \"updated_at\": \"2024-01-01T00:00:00Z\"\n  }\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{base_url}}/api/v1/employees/99999",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "employees", "99999"]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"success\": false,\n  \"error\": \"employee not found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Employee",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"James\",\n  \"last_name\": \"Butt\",\n  \"company_name\": \"Benton, John B Jr\",\n  \"address\": \"6649 N Blue Gum St\",\n  \"city\": \"New Orleans\",\n  \"county\": \"Orleans\",\n  \"postal\": \"70116\",\n  \"phone\": \"504-000-1234\",\n  \"email\": \"james.butt@example.com\",\n  \"web\": \"http://www.bentonjohnbjr.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/employees/{{employee_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "employees", "{{employee_id}}"]
+            },
+            "description": "Partial update — only include fields you want to change. Omitted fields are left unchanged. All 10 fields are shown here for reference; send only the ones you need to update. Invalidates Redis cache for the record and the list."
+          },
+          "response": [
+            {
+              "name": "200 OK – updated",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [{"key": "Content-Type", "value": "application/json"}],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"first_name\": \"James\",\n  \"last_name\": \"Butt\",\n  \"company_name\": \"Benton, John B Jr\",\n  \"address\": \"6649 N Blue Gum St\",\n  \"city\": \"New Orleans\",\n  \"county\": \"Orleans\",\n  \"postal\": \"70116\",\n  \"phone\": \"504-000-1234\",\n  \"email\": \"james.butt@example.com\",\n  \"web\": \"http://www.bentonjohnbjr.com\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/employees/1",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "employees", "1"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"first_name\": \"James\",\n    \"last_name\": \"Butt\",\n    \"company_name\": \"Benton, John B Jr\",\n    \"address\": \"6649 N Blue Gum St\",\n    \"city\": \"New Orleans\",\n    \"county\": \"Orleans\",\n    \"postal\": \"70116\",\n    \"phone\": \"504-621-8927\",\n    \"email\": \"james.butt@example.com\",\n    \"web\": \"http://www.bentonjohnbjr.com\",\n    \"created_at\": \"2024-01-01T00:00:00Z\",\n    \"updated_at\": \"2024-06-25T10:00:00Z\"\n  }\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [{"key": "Content-Type", "value": "application/json"}],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"x@example.com\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/employees/99999",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "employees", "99999"]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"success\": false,\n  \"error\": \"employee not found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Employee",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/employees/{{employee_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "employees", "{{employee_id}}"]
+            },
+            "description": "Delete an employee by ID. Removes the individual record and list from Redis cache."
+          },
+          "response": [
+            {
+              "name": "200 OK – deleted",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{base_url}}/api/v1/employees/1",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "employees", "1"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"message\": \"employee deleted successfully\"\n  }\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{base_url}}/api/v1/employees/99999",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "employees", "99999"]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"success\": false,\n  \"error\": \"employee not found\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Import",
+      "description": "Async Excel import workflow. Upload a file → get a job_id → poll status.",
+      "item": [
+        {
+          "name": "Upload Excel File",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.success && json.data && json.data.job_id) {",
+                  "    pm.collectionVariables.set('job_id', json.data.job_id);",
+                  "    console.log('job_id saved:', json.data.job_id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "",
+                  "description": "Select your .xlsx employee file here"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/import/upload",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "import", "upload"]
+            },
+            "description": "Upload a .xlsx file. The server saves the file and queues an async import job. Returns immediately with a job_id. The test script automatically saves job_id to the collection variable so you can use it in the status check request."
+          },
+          "response": [
+            {
+              "name": "202 Accepted",
+              "originalRequest": {
+                "method": "POST",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": "Sample_Employee_data_xlsx (1).xlsx"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/import/upload",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "import", "upload"]
+                }
+              },
+              "status": "Accepted",
+              "code": 202,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"job_id\": \"550e8400-e29b-41d4-a716-446655440000\",\n    \"message\": \"file accepted — import is running asynchronously\"\n  }\n}"
+            },
+            {
+              "name": "400 Bad Request – wrong format",
+              "originalRequest": {
+                "method": "POST",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": "employees.csv"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/v1/import/upload",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "import", "upload"]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"success\": false,\n  \"error\": \"only .xlsx files are accepted\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Import Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/import/status/{{job_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "import", "status", "{{job_id}}"]
+            },
+            "description": "Poll this endpoint after uploading to track import progress. Status transitions: queued → processing → completed (or failed). The {{job_id}} variable is auto-populated by the Upload request's test script."
+          },
+          "response": [
+            {
+              "name": "200 OK – queued",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{base_url}}/api/v1/import/status/550e8400-e29b-41d4-a716-446655440000",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "import", "status", "550e8400-e29b-41d4-a716-446655440000"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n    \"status\": \"queued\",\n    \"total\": 0,\n    \"processed\": 0,\n    \"failed\": 0\n  }\n}"
+            },
+            {
+              "name": "200 OK – processing",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{base_url}}/api/v1/import/status/550e8400-e29b-41d4-a716-446655440000",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "import", "status", "550e8400-e29b-41d4-a716-446655440000"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n    \"status\": \"processing\",\n    \"total\": 1000,\n    \"processed\": 400,\n    \"failed\": 0\n  }\n}"
+            },
+            {
+              "name": "200 OK – completed",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{base_url}}/api/v1/import/status/550e8400-e29b-41d4-a716-446655440000",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "import", "status", "550e8400-e29b-41d4-a716-446655440000"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n    \"status\": \"completed\",\n    \"total\": 1000,\n    \"processed\": 1000,\n    \"failed\": 0\n  }\n}"
+            },
+            {
+              "name": "200 OK – failed",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{base_url}}/api/v1/import/status/550e8400-e29b-41d4-a716-446655440000",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "import", "status", "550e8400-e29b-41d4-a716-446655440000"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n    \"status\": \"failed\",\n    \"total\": 0,\n    \"processed\": 0,\n    \"failed\": 0,\n    \"error\": \"column 3: expected \\\"company_name\\\", got \\\"company\\\"\"\n  }\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{base_url}}/api/v1/import/status/unknown-id",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "import", "status", "unknown-id"]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [{"key": "Content-Type", "value": "application/json"}],
+              "body": "{\n  \"success\": false,\n  \"error\": \"job not found\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
